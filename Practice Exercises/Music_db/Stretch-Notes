@@ -1,0 +1,16 @@
+1) I added a duplicate artist. I used "Prince" twice. The way program is written it skipped
+    and didn't add it to the database.
+2) Adding a NULL to the album I got a sqlite3.IntegrityError: NOT NULL constraint failed : album.title
+    I added a try/except and the program gives a message and keeps running
+3) With the artist_id I added a 76 to a new entry and got a sqlite3.IntegrityError: FOREIGN KEY constraint failed
+4) It ran with the negative number but then I added a check to catch negative numbers and it drops the negative sign
+
+
+
+
+
+
+
+In the program the auto increment did not skip the 2nd Prince entry even though the program didn't add it.
+This was causing an error with the album entry. Nirvana was not number 4 but 5. This was causing the except to catch
+an error everytime I ran the program.
