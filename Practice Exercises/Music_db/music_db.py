@@ -1,6 +1,8 @@
 import sqlite3
+from urllib import error
 
 connection = sqlite3.connect('music_db')
+connection.execute("PRAGMA foreign_keys = ON")
 cursor = connection.cursor()
 
 cursor.execute("""
@@ -9,7 +11,8 @@ cursor.execute("""
 
 more_artists = [("The Rolling Stones", "Rock"),
                   ("The Beatles", "Rock"),
-                  ("Prince", "Rock"),]
+                  ("Prince", "Rock"),
+                  ("Prince", "Rock")] #Just skips this that's as built.
 cursor.executemany("""INSERT OR IGNORE INTO artists (name, genre) VALUES (?, ?)""", more_artists)
 
 cursor.execute("""
@@ -21,8 +24,13 @@ more_albums = [("Purple Rain", 1984, 3),
                ("Around the World in a Day", 1985, 3),
                ("A Hard Day's Night", 1964, 2),
                ("Abbey Road", 1969, 2),
-               ("Some Girls", 1978, 1),]
-cursor.executemany("""INSERT OR IGNORE INTO albums (title, year, artist_id) VALUES (?, ?, ?)""", more_albums)
+               ("Some Girls", 1978, 1)] #Added both a None and a unreal id and got errors
+try:
+    cursor.executemany("""INSERT OR IGNORE INTO albums (title, year, artist_id) VALUES (?, ?, ?)""", more_albums)
+
+
+except sqlite3.IntegrityError as error:
+    print(f"Test -NULL title: {error}")
 
 
 connection.commit()
