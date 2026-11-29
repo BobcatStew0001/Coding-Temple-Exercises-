@@ -1,0 +1,15 @@
+Create a new Python file called music_db.py
+Connect to a new SQLite database called music.db
+Create two tables:
+artists with columns: id (primary key, autoincrement), name (text, not null), genre (text)
+albums with columns: id (primary key, autoincrement), title (text, not null), year (integer), artist_id (integer, foreign key referencing artists.id)
+Insert at least 3 artists and 5 albums (make sure some artists have multiple albums)
+Query and print all albums along with a message showing which artist they belong to
+Close the connection
+Deliverable: A working music_db.py script that creates the database, populates it, and prints the results when run.
+
+Albums "Purple Rain, 1984 3", "Around the World in a Day, 1985, 3 ", "Abbey Road, 1969 2", "A Hard Days Night 1964, 2", "Some Girls, 1978, 1"
+
+The Rolling Stones, Rock
+The Beetles, Rock
+Prince, Rock
