@@ -1,0 +1,17 @@
+What you'll do:
+
+1) Create library_analytics.py
+2) A database with three tables is provided in the starter code (do not modify the schema or sample data):
+    members: id, name, tier ("standard" or "premium")
+    books: id, title, genre, pages
+    checkouts: id, member_id, book_id, checkout_date, return_date (NULL if not yet returned)
+    5 members, 10 books across 3 genres (Fantasy, Sci-Fi, Classic), and 12 checkouts are pre-loaded for you.
+3) Write queries to answer these questions:
+    How many checkouts does each member have, most active first? (JOIN + GROUP BY + COUNT)
+    Which genres are checked out most often? (JOIN + GROUP BY + COUNT)
+    Which members have more than 2 checkouts? (GROUP BY + HAVING)
+    What is the average book length (pages) per genre? (GROUP BY + AVG)
+    Which members have an above-average number of checkouts? (subquery comparing each member's count to the average of all members' counts)
+Deliverable: A working script with all 5 queries, each printing clearly labeled results.
+
+This brief matches the scaffolding and starter code in exercises/library-analytics/, which is the authoritative source for this exercise.
