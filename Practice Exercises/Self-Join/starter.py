@@ -14,6 +14,7 @@ import sqlite3
 # ── Database setup (provided — do not modify) ─────────────────────────────────
 conn = sqlite3.connect(":memory:")
 conn.row_factory = sqlite3.Row
+cursor = conn.cursor()
 
 conn.executescript("""
     CREATE TABLE employees (
@@ -58,13 +59,14 @@ print("Employee — Manager pairs:")
 # ...
 # ORDER BY mgr.name, emp.name
 
-query = """
-    SELECT emp.name AS employee, emp.title, mgr.name AS manager
-    FROM employees AS emp
-    INNER JOIN employees AS mgr ON emp.manager_id = mgr.id
-    ORDER BY mgr.name, emp.name
-"""
-for row in conn.execute(query):
+cursor.execute ("""
+    SELECT e.name AS employee, e.title, m.name AS manager
+    FROM employees AS e
+    INNER JOIN employees AS m ON e.manager_id = m.id
+    ORDER BY m.name, e.name
+""")
+rows = cursor.fetchall()
+for row in rows:
     print(f"   {row['employee']:<18} ({row['title']:<20}) reports to {row['manager']}")
 print()
 
@@ -76,13 +78,14 @@ print("Full org chart (including CEO):")
 # TODO: write a LEFT JOIN version so Sarah also appears
 # LEFT JOIN keeps Sarah even though her manager_id is NULL (no match in mgr).
 # SQLite sorts NULLs first in ascending order, so the CEO prints at the top.
-query_bonus = """
-    SELECT emp.name AS employee, mgr.name AS manager
-    FROM employees AS emp
-    LEFT JOIN employees AS mgr ON emp.manager_id = mgr.id
-    ORDER BY mgr.name, emp.name
-"""
-for row in conn.execute(query_bonus):
+cursor.execute ("""
+    SELECT e.name AS employee, m.name AS manager
+    FROM employees AS e
+    LEFT JOIN employees AS m ON e.manager_id = m.id
+    ORDER BY m.name, e.name
+""")
+rows = cursor.fetchall()
+for row in rows:
     manager = row['manager'] or "— (top of org)"
     print(f"   {row['employee']:<18} reports to {manager}")
 print()
