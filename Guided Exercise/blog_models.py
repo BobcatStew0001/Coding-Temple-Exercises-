@@ -32,6 +32,7 @@ class Post(Base):
 
 
 Base.metadata.create_all(engine)
+
 print("\nTables created successfully!")
 
 
