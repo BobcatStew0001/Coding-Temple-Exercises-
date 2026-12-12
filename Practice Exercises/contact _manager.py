@@ -1,5 +1,5 @@
 
-from sqlalchemy import create_engine, String, select,
+from sqlalchemy import create_engine, String, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session,session
 from sqlalchemy.exc import IntegrityError
 from typing import Optional
@@ -81,3 +81,37 @@ def delete_contact(email):
         session.delete(contact)
         session.commit()
         return True
+
+if __name__ == '__main__':
+    add_contact('Zach', 'Brown', email='zach@email.com', phone='555-555-5555')
+    add_contact('John', 'Doe', email='john@email.com', phone='555-555-5544')
+    add_contact('Mary', 'Smith', email='mary@email.com', phone='555-445-5555')
+    add_contact('Jane', 'Wilkes', email='jane@email.com', phone='555-555-3355')
+    add_contact('Kevin', 'Smith', email='kevin@email.com', phone='555-555-6655')
+
+print("===All Contacts===")
+
+for contact in list_contacts():
+    print(f"{contact.first_name} | {contact.last_name} | {contact.email} | {contact.phone}")
+
+print("===Find Contacts===")
+contact = find_contact(email='zach@email.com')
+if contact:
+    print(f"Found: {contact.first_name} | {contact.last_name}")
+
+print('===Update Contacts===')
+updated = update_phone(email='john@email.com', new_phone='555-555-6644')
+if updated:
+    print(f"Updated: {updated.first_name} | {updated.last_name} | {updated.phone}")
+
+print("===Toggle Favorite===")
+toggled = toggle_favorite(email='jane@email.com')
+if toggled:
+    print(f"Toggled: {toggled.first_name} | {toggled.last_name}")
+
+
+deleted = delete_contact(email='kevin@email.com')
+
+print("===New List of Contacts===")
+for contact in list_contacts():
+    print(f"{contact.first_name} | {contact.last_name}")
