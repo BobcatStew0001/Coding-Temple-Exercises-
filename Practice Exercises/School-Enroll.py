@@ -1,13 +1,3 @@
-Exercise: School Enrollment System
-Module 3 | Lesson 8 | ~35 min
-
-Objective:
-  Build a school database with both a one-to-many relationship
-  (Department -> Teacher -> Course) and a many-to-many relationship
-  (Course <-> Student), using SQLAlchemy's relationship() and an
-  association table.
-"""
-
 from sqlalchemy import (
     create_engine, String, Integer, ForeignKey, Table, Column, select
 )
@@ -25,12 +15,12 @@ class Base(DeclarativeBase):
 # This table links students to courses (many-to-many).
 # It has no extra columns — just two foreign keys, both part of the PK.
 #
-# student_courses = Table(
-#     "student_courses",
-#     Base.metadata,
-#     Column("student_id", Integer, ForeignKey("students.id"), primary_key=True),
-#     Column("course_id",  Integer, ForeignKey("courses.id"),  primary_key=True),
-# )
+student_courses = Table(
+    "student_courses",
+    Base.metadata,
+    Column("student_id", Integer, ForeignKey("students.id"), primary_key=True),
+    Column("course_id",  Integer, ForeignKey("courses.id"),  primary_key=True),
+)
 
 
 # ── TODO: Implement the Department model ──────────────────────────────────────
@@ -41,9 +31,10 @@ class Base(DeclarativeBase):
 # Relationship: one department -> many teachers
 class Department(Base):
     __tablename__ = "departments"
-    # TODO: id, name columns
-    # TODO: relationship to Teacher (back_populates="department")
-    pass
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    teachers: Mapped[List["Teacher"]] = relationship(back_populates="department")
+
 
 
 # ── TODO: Implement the Teacher model ─────────────────────────────────────────
@@ -57,8 +48,12 @@ class Department(Base):
 #   courses    (one-to-many, back_populates="teacher")
 class Teacher(Base):
     __tablename__ = "teachers"
-    # TODO: columns and relationships
-    pass
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"))
+    department: Mapped["Department"] = relationship(back_populates="teachers")
+    courses: Mapped[List["Course"]] = relationship(back_populates="teacher")
+
 
 
 # ── TODO: Implement the Course model ──────────────────────────────────────────
@@ -72,9 +67,12 @@ class Teacher(Base):
 #   students (many-to-many via student_courses, back_populates="courses")
 class Course(Base):
     __tablename__ = "courses"
-    # TODO: columns and relationships
-    # TODO: students = relationship("Student", secondary=student_courses, back_populates="courses")
-    pass
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id"))
+    teacher: Mapped["Teacher"] = relationship(back_populates="courses")
+    students: Mapped[List["Student"]] = relationship(secondary=student_courses, back_populates="courses")
+
 
 
 # ── TODO: Implement the Student model ─────────────────────────────────────────
@@ -87,8 +85,10 @@ class Course(Base):
 #   courses (many-to-many via student_courses, back_populates="students")
 class Student(Base):
     __tablename__ = "students"
-    # TODO: columns and relationships
-    pass
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    email: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    courses: Mapped[List["Course"]] = relationship(secondary=student_courses, back_populates="students")
 
 
 # ── Test block ────────────────────────────────────────────────────────────────
@@ -127,32 +127,50 @@ if __name__ == "__main__":
         session.add_all([s1, s2, s3, s4, s5, s6])
         session.flush()
 
-        # TODO: enroll students in courses using the relationship
-        # Example: s1.courses.append(c1)
+        # Enroll students via the many-to-many relationship
+        # (SQLAlchemy writes the student_courses rows for us)
+        s1.courses.extend([c1, c3, c4])
+        s2.courses.extend([c1, c2])
+        s3.courses.extend([c1, c5])
+        s4.courses.extend([c1, c4, c5])
+        s5.courses.extend([c2, c3])
+        s6.courses.append(c4)
         session.commit()
 
-    # ── Demo 1: each department and its teachers ────────────────────────────
-    print("=== Departments and Teachers ===")
-    # TODO: query all departments and print each one with its teachers
-    print()
+    with Session(engine) as session:
+        # ── Demo 1: each department and its teachers ────────────────────────
+        print("=== Departments and Teachers ===")
+        for dept in session.scalars(select(Department).order_by(Department.name)):
+            names = ", ".join(t.name for t in dept.teachers) or "(none)"
+            print(f"{dept.name}: {names}")
+        print()
 
-    # ── Demo 2: each teacher and the courses they teach ─────────────────────
-    print("=== Teachers and Their Courses ===")
-    # TODO: query all teachers and print each one with the courses they teach
-    print()
+        # ── Demo 2: each teacher and the courses they teach ─────────────────
+        print("=== Teachers and Their Courses ===")
+        for teacher in session.scalars(select(Teacher).order_by(Teacher.name)):
+            titles = ", ".join(c.title for c in teacher.courses) or "(none)"
+            print(f"{teacher.name} ({teacher.department.name}): {titles}")
+        print()
 
-    # ── Demo 3: each course with its enrolled students ──────────────────────
-    print("=== Courses and Enrolled Students ===")
-    # TODO: query all courses and print each one with its students
-    print()
+        # ── Demo 3: each course with its enrolled students ──────────────────
+        print("=== Courses and Enrolled Students ===")
+        for course in session.scalars(select(Course).order_by(Course.title)):
+            names = ", ".join(s.name for s in course.students) or "(none)"
+            print(f"{course.title} [{course.teacher.name}]: {names}")
+        print()
 
-    # ── Demo 4: each student and the courses they're enrolled in ────────────
-    print("=== Students and Their Courses ===")
-    # TODO: query all students and print each one with their courses
-    print()
+        # ── Demo 4: each student and the courses they're enrolled in ────────
+        print("=== Students and Their Courses ===")
+        for student in session.scalars(select(Student).order_by(Student.name)):
+            titles = ", ".join(c.title for c in student.courses) or "(none)"
+            print(f"{student.name} <{student.email}>: {titles}")
+        print()
 
-    # ── Demo 5: any course with more than 3 students ────────────────────────
-    print("=== Courses With More Than 3 Students ===")
-    # TODO: hint - course.students is already a Python list, so len() works.
-    # No need for func.count() / group_by() here.
-    print()
+        # ── Demo 5: any course with more than 3 students ────────────────────
+        print("=== Courses With More Than 3 Students ===")
+        popular = [c for c in session.scalars(select(Course)) if len(c.students) > 3]
+        for course in popular:
+            print(f"{course.title}: {len(course.students)} students")
+        if not popular:
+            print("(none)")
+        print()
