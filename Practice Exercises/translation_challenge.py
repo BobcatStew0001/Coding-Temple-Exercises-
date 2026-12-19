@@ -33,10 +33,7 @@ cursor.executemany("""
 
 conn.commit()
 
-
-
 df = pd.DataFrame(sales_data, columns=["product", "category", "unit_price", "quantity", "quarter"])
-
 
 
 # What is the total revenue (price × quantity) per product?
