@@ -1,0 +1,39 @@
+1. What's the base URL?
+   https://pokeapi.co/api/v2/
+   No API key is needed.
+
+2. What resources does it offer?
+   The base URL returns a list of 51 resources, each with its own endpoint.
+   I chose the three that interested me most to explore: pokemon,
+   contest-type, and evolution-chain.
+
+3. Can you get a single item by ID?
+   Yes. A single Pokemon can be requested by its ID number or its exact
+   name. For example, pokemon/25 and pokemon/pikachu return the same
+   record. A partial name like pokemon/char returns a 404 Not Found
+   error, so the name must be exact.
+
+4. Can you filter or search?
+   - Paging: list endpoints return 20 items by default. The limit and
+     offset parameters change the page size and move through pages,
+     for example ?limit=5&offset=5.
+   - Search: true search is not supported. A request with ?name=char
+     was refused with a 403 Forbidden error.
+   - Filtering: related resources work as filters. For example, type/fire
+     returns every Fire-type Pokemon.
+
+5. What does the JSON response look like?
+   List endpoints return an object with four keys:
+   - count: total number of items available
+   - next and previous: URLs for the next and previous pages
+   - results: the items on this page, each with a name and a url
+
+   A single Pokemon (pikachu) returns an object with a mix of data:
+   - Plain values: name, id, height, and weight
+   - Lists: abilities and past_abilities
+   - Nested objects: species, sprites, and cries. Species holds a name and
+     a url that links to another resource.
+   - location_area_encounters is a plain value that holds a URL to that
+     Pokemon's encounter data.
+   The name and url pair appears throughout the API as a way to link
+   one resource to another.
