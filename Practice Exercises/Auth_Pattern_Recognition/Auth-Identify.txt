@@ -1,0 +1,26 @@
+ What authentication method does it use?
+  - OpenAI: It uses HTTP Bearer authentication. You create an API key and send it as the Bearer token with
+    each request.
+  - GitHub: It uses token-based authentication, most commonly with a personal access token. It also accepts
+    OAuth tokens and GitHub App tokens. GitHub Apps use a JWT to authenticate as the app itself.
+
+  Where does the credential go?
+  - OpenAI: It goes in the request header.
+  - GitHub: It also goes in the request header.
+
+  What header name does it use?
+  - OpenAI: Authorization, formatted as Authorization: Bearer <API_KEY>
+  - GitHub: Authorization, formatted as Authorization: Bearer <TOKEN>
+
+  What happens if you make a request without authentication?
+  - OpenAI: The API returns a 401 authentication error.
+  - GitHub: Requests for public data still work, but they are limited to 60 per hour. Endpoints that require
+    authentication return 404 Not Found or 403 Forbidden. GitHub uses 404 for private repositories to avoid
+    confirming that they exist. Invalid credentials return 401 Unauthorized.
+
+  Key corrections to your original
+  - Header name: Authorization carries the credential; x-request-id and X-GitHub-... don't.
+  - GitHub method: It uses tokens, not your login credentials, and the term is "JWT".
+  - No authentication: Your answer now names specific codes and explains that GitHub's public data still
+    works.
+
