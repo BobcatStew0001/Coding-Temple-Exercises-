@@ -1,0 +1,12 @@
+-What endpoint do you use to search repositories?
+    GET https://api.github.com/search/repositories
+
+-What query parameters can you use to sort the results by stars?
+    sort=stars` (and optionally `order=desc` for highest first or
+    order=asc` for lowest first; `q` is also required for the search query).
+
+-What is the rate limit for unauthenticated search requests?
+    10 requests per minute (unlike GitHub's general `core` unauthenticated limit of 60 requests per hour).
+
+-What Accept header does GitHub recommend?
+    Accept: application/vnd.github+json`
