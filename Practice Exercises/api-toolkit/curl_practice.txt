@@ -1,0 +1,70 @@
+# curl Practice Reference
+# Exercise: Build Your API Testing Toolkit
+# Module 4 — REST API Fundamentals, Lesson 10
+
+# Fill in the expected output for each command after running it in your terminal.
+# Make sure your virtual environment is active (even for curl — it's a separate tool
+# but run from the same terminal).
+
+# ============================================================
+# COMMAND 1: GET all users (formatted output)
+# ============================================================
+# Run this:
+curl https://jsonplaceholder.typicode.com/users | python3 -m json.tool
+
+# What I got:
+# The command returned a formatted JSON array containing 10 users.
+ # Each user is an object with an id, name, username, email, address,
+ # phone number, website, and company. The address and company fields
+ # are nested objects, and address also contains a nested geo object
+ # with latitude and longitude.
+
+# ============================================================
+# COMMAND 2: GET user 3's todos
+# ============================================================
+# Run this:
+curl "https://jsonplaceholder.typicode.com/todos?userId=3"
+
+# What I got:
+ # The command returned a JSON array of todos belonging to user 3,
+ # with IDs ranging from 41 to 60. Each todo has a userId, id, title,
+ # and completed field. Seven todos are completed and 13 are incomplete.
+ # How many todos does user 3 have?
+ # 20
+
+# ============================================================
+# COMMAND 3: POST a new post
+# ============================================================
+# Run this:
+curl.exe -X POST https://jsonplaceholder.typicode.com/posts `
+  -H "Content-Type: application/json" `
+  -d '{"title": "My Test Post", "body": "Hello from curl!", "userId": 1}'
+
+# What I got:{
+  "title": "My Test Post",
+  "body": "Hello from curl!",
+  "userId": 1,
+  "id": 101
+}
+# What id was returned?
+# 101
+# ============================================================
+# COMMAND 4: Show response headers only (-I flag)
+# ============================================================
+# Run this:
+curl -I https://jsonplaceholder.typicode.com/posts/1
+
+# What I got:
+# The command returned HTTP/1.1 200 OK and only the response headers.
+# The headers include the content type and length, caching information,
+# rate-limit details, and Cloudflare server information.
+# What was the Content-Type?
+# application/json; charset=utf-8
+# What caching headers did you see?
+# Cache-Control: max-age=43200
+# etag: W/"124-yiKdLzqO5gfBrJFrcdJ8Yq0LGnU"
+# expires: -1
+# pragma: no-cache
+# vary: Origin, Accept-Encoding
+# Age: 17480
+# cf-cache-status: HIT
